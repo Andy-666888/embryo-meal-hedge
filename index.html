@@ -145,15 +145,60 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
   .filebar .btn{margin-top:10px;width:100%;}
 }
 
+/* 结果工具栏 */
+.result-bar{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:16px;flex-wrap:wrap;margin:0 0 16px;
+}
+.rb-info{font-size:13px;color:var(--muted);}
+.rb-actions{display:flex;align-items:center;gap:12px;}
+.rb-tip{font-size:12px;color:#8c857a;}
+@media (max-width:640px){
+  .result-bar{flex-direction:column;align-items:stretch;}
+  .rb-actions{justify-content:space-between;}
+}
+
+/* 打印 / 导出 PDF */
+.print-only{display:none;}
 @media print{
-  body{background:#fff;font-size:11pt;}
-  header.top{background:#fff;color:#000;border-bottom:2px solid #000;padding:0 0 10px;}
-  header.top p,.tagline{color:#333;}
-  .uploader,.params,.btn,.no-print{display:none !important;}
-  .card{border:1px solid #999;break-inside:avoid;page-break-inside:avoid;}
-  .card > h2{color:#000;}
-  th{background:#333 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-  .verdict,.callout{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  @page{size:A4;margin:14mm 12mm;}
+  html,body{background:#fff !important;}
+  body{font-size:10.5pt;color:#000;}
+  .wrap{max-width:none !important;padding:0 !important;}
+  header.top{
+    background:#fff !important;color:#000 !important;
+    border-bottom:2px solid #000;padding:0 0 10px;margin-bottom:16px;
+  }
+  header.top h1{font-size:19pt;letter-spacing:0;}
+  header.top p{color:#333;font-size:10pt;}
+  .tagline{color:#666;}
+  /* 隐藏所有交互控件 */
+  #stage-upload,.params,.btn,.no-print,.result-bar,
+  .uploader,.filebar{display:none !important;}
+  /* 分页：卡片可断，内部块不跨页 */
+  .card{
+    border:1px solid #999 !important;box-shadow:none !important;
+    break-inside:auto;page-break-inside:auto;
+  }
+  .kpis,.chart,table,.callout,.verdict,.conv,.kpi{
+    break-inside:avoid;page-break-inside:avoid;
+  }
+  .card > h2{color:#000;break-after:avoid;page-break-after:avoid;}
+  th{
+    background:#333 !important;color:#fff !important;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  svg{max-width:100%;height:auto;}
+  /* 换算示例里的输入框转成纯文本样式 */
+  .conv input{
+    border:none !important;background:transparent !important;
+    padding:0 !important;width:auto !important;font-weight:700;
+    -webkit-appearance:none;appearance:none;
+  }
+  .print-only{display:block !important;}
+  a{text-decoration:none;color:#000;}
+  .hidden{display:none !important;}
 }
 </style>
 </head>
@@ -1412,6 +1457,14 @@ function render(R){
   var m=R.meta, c=R.corr, st=R.stationarity, co=R.coint, hg=R.hedge, bt=R.backtest, bs=R.basis, du=R.dual;
   var html='';
 
+  // 结果工具栏
+  html += '<div class="result-bar no-print">'
+    + '<div class="rb-info">分析结果 · '+dateStr(m.start)+' ~ '+dateStr(m.end)+' · '+fmt(m.n,0)+' 期 · '+esc(m.freq)+'</div>'
+    + '<div class="rb-actions">'
+    + '<span class="rb-tip">打印对话框里把「目标」选成 另存为 PDF</span>'
+    + '<button class="btn btn-ghost" id="btn-pdf" type="button">导出 PDF</button>'
+    + '</div></div>';
+
   // 结论
   html += '<div class="verdict '+R.verdict.level+'">'
        + '<div class="lv">诊断结论</div>'
@@ -1578,6 +1631,8 @@ function render(R){
 
   $('#stage-result').innerHTML = html;
   bindConv(hg, m);
+  var pb = $('#btn-pdf');
+  if(pb) pb.addEventListener('click', function(){ window.print(); });
 }
 
 function kpi(lab, val, note){
