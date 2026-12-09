@@ -145,6 +145,21 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
   .filebar .btn{margin-top:10px;width:100%;}
 }
 
+/* 计算过程折叠块 */
+.howto{margin:14px 0 0;border:1px dashed #d3c9b7;border-radius:8px;background:#fbf8f2;padding:0 14px;}
+.howto>summary{cursor:pointer;padding:10px 0;font-size:13px;font-weight:600;color:#8a5a1c;list-style:none;user-select:none;}
+.howto>summary::-webkit-details-marker{display:none;}
+.howto>summary::before{content:'\25B8';display:inline-block;width:15px;font-size:11px;}
+.howto[open]>summary::before{content:'\25BE';}
+.howto[open]{padding-bottom:14px;}
+.hw-step{margin:0 0 11px;font-size:13px;line-height:1.72;color:#3f3a32;}
+.hw-step:last-child{margin-bottom:0;}
+.hw-step b{display:block;font-size:11px;letter-spacing:.1em;color:#8c857a;margin-bottom:4px;}
+.hw-step code{display:block;background:#fff;border:1px solid #e6dfd2;border-radius:6px;padding:9px 11px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.68;color:#1d3557;overflow-x:auto;white-space:pre-wrap;}
+.fx{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#1d3557;}
+.rb-chk{display:flex;align-items:center;gap:5px;font-size:12.5px;color:#6b655c;cursor:pointer;user-select:none;}
+.rb-chk input{width:14px;height:14px;accent-color:#a8621b;cursor:pointer;}
+
 /* 结果工具栏 */
 .result-bar{
   display:flex;justify-content:space-between;align-items:center;
@@ -197,6 +212,14 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
     -webkit-appearance:none;appearance:none;
   }
   .print-only{display:block !important;}
+  /* 计算过程：默认不打印，勾选后随正文一起打印 */
+  .howto{display:none !important;}
+  body.show-howto .howto{
+    display:block !important;border:1px solid #bbb !important;background:#fff !important;
+    break-inside:avoid;page-break-inside:avoid;
+  }
+  body.show-howto .howto>summary::before{content:'';width:0;}
+  body.show-howto .hw-step code{border:1px solid #ccc !important;}
   a{text-decoration:none;color:#000;}
   .hidden{display:none !important;}
 }
@@ -1461,6 +1484,7 @@ function render(R){
   html += '<div class="result-bar no-print">'
     + '<div class="rb-info">分析结果 · '+dateStr(m.start)+' ~ '+dateStr(m.end)+' · '+fmt(m.n,0)+' 期 · '+esc(m.freq)+'</div>'
     + '<div class="rb-actions">'
+    + '<label class="rb-chk"><input type="checkbox" id="opt-detail"> 含计算过程</label>'
     + '<span class="rb-tip">打印对话框里把「目标」选成 另存为 PDF</span>'
     + '<button class="btn btn-ghost" id="btn-pdf" type="button">导出 PDF</button>'
     + '</div></div>';
@@ -1488,6 +1512,7 @@ function render(R){
   // 相关性
   html += '<div class="card"><h2><span class="no">02</span>相关性诊断</h2>'
     + '<div class="kpis">'
+    + '<p class="sub" style="margin:0 0 12px;">这一步回答：两个价格是不是同涨同跌，同步程度够不够支撑套保。</p>'
     + kpi('Pearson（收益率）', fmt(c.ret,3), 'p '+(c.p<0.001?'&lt;0.001':fmt(c.p,3)))
     + kpi('Spearman', fmt(c.spearman,3), '秩相关')
     + kpi('Kendall', fmt(c.kendall,3), 'tau-b')
@@ -1499,11 +1524,16 @@ function render(R){
         height:250, yDec:2, xFmt:function(v){return Math.round(v);}})+'<div class="cap">横轴为滚动窗口序号，纵轴为相关系数</div></div>'
     + '<div class="chart">'+scatterChart(R.series.rS, R.series.rF, hg.olsRet?hg.olsRet.beta:NaN, hg.olsRet?hg.olsRet.intercept:0, {height:300})+'<div class="cap">周收益率散点与 OLS 拟合线，斜率即收益率口径套保比率 β = '+fmt(hg.olsRet?hg.olsRet.beta:NaN,3)+'</div></div>'
     + '<div class="callout">价格<b>水平</b>相关只有 '+fmt(c.level,3)+'，而<b>收益率</b>相关 '+fmt(c.ret,3)+'，说明两者靠"同涨同跌的日间波动"关联，而不是靠长期价格趋势绑定。判断能否套保，看收益率相关，不看水平相关。</div>'
+    + howto('这个相关系数是怎么算的',
+        'x = ln(S_t / S_t-1)      现货周收益率\ny = ln(F_t / F_t-1)      期货周收益率\nr = Σ(x-x̄)(y-ȳ) ÷ √[Σ(x-x̄)² · Σ(y-ȳ)²]',
+        '样本 '+fmt(m.n,0)+' 期周收益率 → r = '+fmt(c.ret,4)+'，p = '+(c.p<0.001?'&lt;0.001':fmt(c.p,4)),
+        'r 只看<b>方向</b>是否同步，不看<b>幅度</b>是否匹配。'+fmt(c.ret,2)+' 属于中等偏强同步，说明可以做套保；但套得好不好由 β 和 HE 决定，r 高也可能 HE 低。所以 r 只能判断"能不能套"，不能判断"套得好不好"。')
     + '</div>';
 
   // 平稳性
   html += '<div class="card"><h2><span class="no">03</span>平稳性检验（ADF）</h2>'
-    + '<div class="tbl-wrap"><table><thead><tr><th>序列</th><th class="num">ADF 统计量</th><th class="num">5% 临界值</th><th class="num">滞后阶</th><th>结论</th></tr></thead><tbody>'
+    + '<div class="tbl-wrap">'
+    + '<p class="sub" style="margin:0 0 12px;">这一步回答：价格序列能不能直接拿来做回归——不能，得先差分。</p><table><thead><tr><th>序列</th><th class="num">ADF 统计量</th><th class="num">5% 临界值</th><th class="num">滞后阶</th><th>结论</th></tr></thead><tbody>'
     + adfRow('ln 胚芽粕价格', st.adfSpot)
     + adfRow('ln 豆粕期货', st.adfFut)
     + adfRow('Δln 胚芽粕', st.adfDSpot)
@@ -1514,7 +1544,8 @@ function render(R){
   // 协整
   var eg=co.eg, jo=co.johansen;
   html += '<div class="card"><h2><span class="no">04</span>协整检验</h2>'
-    + '<div class="tbl-wrap"><table><thead><tr><th>方法</th><th class="num">统计量</th><th class="num">5% 临界值</th><th>判断</th></tr></thead><tbody>'
+    + '<div class="tbl-wrap">'
+    + '<p class="sub" style="margin:0 0 12px;">这一步回答：两者有没有长期绑定的均衡关系，决定能不能做长期锁价。</p><table><thead><tr><th>方法</th><th class="num">统计量</th><th class="num">5% 临界值</th><th>判断</th></tr></thead><tbody>'
     + '<tr><td>Engle-Granger（残差 ADF）</td><td class="num">'+fmt(eg?eg.tau:NaN,3)+'</td><td class="num">-3.34</td><td>'+(eg&&eg.verdict!=='p>0.10'?'<span style="color:var(--green)">协整</span>':'<span style="color:var(--red)">不协整</span>')+'</td></tr>'
     + '<tr><td>Johansen 迹检验（r=0）</td><td class="num">'+fmt(jo?jo.trace0:NaN,2)+'</td><td class="num">15.41</td><td>'+(jo&&jo.rank>=1?'<span style="color:var(--green)">协整</span>':'<span style="color:var(--red)">不协整</span>')+'</td></tr>'
     + '<tr><td>Johansen 迹检验（r≤1）</td><td class="num">'+fmt(jo?jo.trace1:NaN,2)+'</td><td class="num">3.76</td><td>'+(jo&&jo.rank>=2?'<span style="color:var(--green)">协整</span>':'—')+'</td></tr>'
@@ -1526,7 +1557,8 @@ function render(R){
 
   // 套保比率
   html += '<div class="card"><h2><span class="no">05</span>套保比率</h2>'
-    + '<div class="tbl-wrap"><table><thead><tr><th>方法</th><th class="num">收益率口径 β</th><th class="num">数量口径 h</th><th class="num">t 值</th><th class="num">R²</th></tr></thead><tbody>'
+    + '<div class="tbl-wrap">'
+    + '<p class="sub" style="margin:0 0 12px;">这一步回答：一吨胚芽粕要配多少吨豆粕期货。</p><table><thead><tr><th>方法</th><th class="num">收益率口径 β</th><th class="num">数量口径 h</th><th class="num">t 值</th><th class="num">R²</th></tr></thead><tbody>'
     + '<tr><td>OLS 最小方差</td><td class="num">'+fmt(hg.olsRet?hg.olsRet.beta:NaN,3)+'</td><td class="num">'+fmt(hg.olsQty?hg.olsQty.h:NaN,3)+'</td><td class="num">'+fmt(hg.olsQty?hg.olsQty.t:NaN,2)+'</td><td class="num">'+fmt(hg.olsQty?hg.olsQty.r2:NaN,3)+'</td></tr>'
     + '<tr><td><b>ECM 误差修正（推荐）</b></td><td class="num">'+fmt(hg.hRet,3)+'</td><td class="num"><b>'+fmt(hg.ecmQty?hg.ecmQty.h:NaN,3)+'</b></td><td class="num">'+fmt(hg.ecmQty?hg.ecmQty.t:NaN,2)+'</td><td class="num">'+fmt(hg.ecmQty?hg.ecmQty.r2:NaN,3)+'</td></tr>'
     + '</tbody></table></div>'
@@ -1540,6 +1572,10 @@ function render(R){
     + '<div class="fld"><label>套保比率 h</label><input type="number" id="cv-h" value="'+hg.hQty.toFixed(4)+'" step="0.01"></div>'
     + '</div>'
     + '<div class="conv-out" id="cv-out"></div>'
+    + howto('β 怎么换成吨数比 h',
+        '收益率回归：ln(S_t/S_t-1) = α + β · ln(F_t/F_t-1) + ε\nβ 的经济含义是"货值覆盖率"\n吨数换算：h = β × S̄ ÷ F̄',
+        'β = '+fmt(hg.hRet,4)+'，S̄ = '+fmt(m.spotMean,0)+'，F̄ = '+fmt(m.futMean,0)+'\nh = '+fmt(hg.hRet,4)+' × '+fmt(m.spotMean,0)+' ÷ '+fmt(m.futMean,0)+' = '+fmt(hg.hQty,4)+'\n1000 吨现货 → '+fmt(1000*hg.hQty,0)+' 吨期货 → '+fmt(Math.round(1000*hg.hQty/hg.lotSize),0)+' 手',
+        '回归两边都是百分比变化，所以 β 是<b>按货值</b>算的覆盖率。要把货值比例换成吨数比例，得用均价把价格除掉：胚芽粕比豆粕便宜得多，同样的货值对应更多吨数，所以 h 一定比 β 小。直接把 β 当吨数下单，会超额对冲约 '+fmt(hg.hRet/Math.max(hg.hQty,1e-6),1)+' 倍。')
     + '</div>';
 
   // 双因子（豆粕 + 玉米）
@@ -1572,7 +1608,11 @@ function render(R){
       + '残差诊断：单因子残差对玉米回归 t = '+fmt(du.residDiag?du.residDiag.t:NaN,2)+'、R² = '+fmt(du.residDiag?du.residDiag.r2:NaN,3)+'，'
       + (du.residDiag && Math.abs(du.residDiag.t)>=2
           ? '豆粕没解释的部分里确实还含玉米成分，说明存在第二个风险来源。'
-          : '豆粕没解释的部分里玉米成分很少，加一个品种换不来对冲效率，反而多一份保证金和基差风险。')+'</div>';
+          : '豆粕没解释的部分里玉米成分很少，加一个品种换不来对冲效率，反而多一份保证金和基差风险。')+'</div>'
+      + howto('玉米因子"不显著"意味着什么',
+        '单因子：r_S = a + b·r_F + e₁\n双因子：r_S = a\' + b₁·r_F + b₂·r_C + e₂\n增量检验：e₁ = c + d·r_C + u，看 d 的 t 值\n共线性：VIF = 1 ÷ (1 − ρ_FC²)',
+        '玉米 β = '+fmt(du.dual.bCorn,3)+'，t = '+fmt(du.dual.tCorn,2)+'（5% 临界值 1.96）\nR² '+fmt(du.single.r2,3)+' → '+fmt(du.dual.r2,3)+'，HE '+pct(du.single.he,1)+' → '+pct(du.dual.he,1)+'（'+(du.gain>=0?'+':'')+fmt(du.gain*100,1)+'pp）\nVIF = 1 ÷ (1 − '+fmt(du.corr.fc,4)+'²) = '+fmt(du.vif,2),
+        't 值 '+fmt(du.dual.tCorn,2)+' 意味着这个系数的标准误比系数本身还大，连方向都不确定。VIF 只有 '+fmt(du.vif,2)+'（远低于 5），说明不是"被共线性掩盖了"，而是玉米确实没带来增量信息。加它只会多一份保证金、多一条基差。');
   }
   html += '</div>';
 
@@ -1587,11 +1627,16 @@ function render(R){
         {name:'零线', color:'#b3a894', width:1, data:oos?[[0,0],[oos.curve.length-1,0]]:[]}],
         height:250, yDec:0, xFmt:function(v){return Math.round(v);}})+'<div class="cap">样本外逐期累计损益（元/吨），横轴为期数</div></div>'
     + '<div class="callout">方差降幅 HE 越高说明对冲越有效。低于 20% 意味着套保只削掉一小部分风险，却要付出基差和移仓成本，需要权衡。</div>'
+    + howto('HE 是方差降幅，不是波动降幅',
+        '套保组合：ΔP_h = ΔS − h · ΔF\nHE = 1 − Var(ΔP_h) ÷ Var(ΔS)\n等价写法：HE = 1 − (σ_h ÷ σ_0)²',
+        '样本外：未套保周波动 σ_0 = '+fmt(oos?oos.volUnhedged:NaN,2)+'，套保后 σ_h = '+fmt(oos?oos.volHedged:NaN,2)+'\nHE = 1 − ('+fmt(oos?oos.volHedged:NaN,2)+' ÷ '+fmt(oos?oos.volUnhedged:NaN,2)+')² = '+pct(oos?oos.he:NaN,1),
+        '别被"波动只降了一点"误导：HE 用的是<b>方差</b>比，标准差要先平方。波动降 '+pct(1-(oos?oos.volHedged/oos.volUnhedged:NaN),0)+'、方差降 '+pct(oos?oos.he:NaN,1)+'，是同一件事的两种说法。'+pct(oos?oos.he:NaN,1)+' 的意思是风险砍掉约三分之一，剩下三分之二是基差漂移和比率误差，这部分消不掉。')
     + '</div>';
 
   // 基差
   html += '<div class="card"><h2><span class="no">08</span>基差风险</h2>'
     + '<div class="kpis">'
+    + '<p class="sub" style="margin:0 0 12px;">这一步回答：套保之后还剩多少风险消不掉。</p>'
     + kpi('基差均值', fmt(bs.mean,0), '现货 − 期货')
     + kpi('基差标准差', fmt(bs.sd,0), '波动即残余风险')
     + kpi('基差区间', fmt(bs.min,0)+' ~ '+fmt(bs.max,0), '')
@@ -1600,11 +1645,16 @@ function render(R){
     + '</div>'
     + '<div class="chart">'+histChart(bs.series, {mean:bs.mean, height:250})+'<div class="cap">基差分布（元/吨），虚线为均值</div></div>'
     + '<div class="callout">基差标准差 '+fmt(bs.sd,0)+' 元/吨，相当于现货均价的 '+pct(bs.sd/m.spotMean,1)+'。套保锁定的是"相对期货的价差"，基差漂移这部分风险无法被对冲掉。</div>'
+    + howto('基差风险为什么套不掉',
+        '基差 basis = S − F\n套保后组合价值变化：ΔS − h·ΔF = Δbasis + (1−h)·ΔF\n当 h = 1 时，残余风险就等于 Δbasis',
+        '基差均值 '+fmt(bs.mean,0)+' 元/吨，标准差 '+fmt(bs.sd,0)+' 元/吨，区间 '+fmt(bs.min,0)+' ~ '+fmt(bs.max,0)+'\n标准差占现货均价 '+pct(bs.sd/m.spotMean,1)+'，中枢'+(bs.mean<0?'为负（期货高于现货）':'为正（现货高于期货）'),
+        '套保锁的是 S−F 这个价差，不是绝对价格。期货端对冲掉的是 F 的波动，S 和 F 之间那部分偏离没有任何工具能对冲。基差标准差 '+fmt(bs.sd,0)+' 元/吨，就是套保之后仍然暴露的风险敞口——这也是为什么建议按 '+fmt(hg.hQty*0.75,2)+' ~ '+fmt(hg.hQty,2)+' 打折执行，而不是满仓。')
     + '</div>';
 
   // 操作建议
   html += '<div class="card"><h2><span class="no">09</span>操作建议</h2>'
-    + '<div class="tbl-wrap"><table><thead><tr><th>场景</th><th class="num">建议比率</th><th>说明</th></tr></thead><tbody>'
+    + '<div class="tbl-wrap">'
+    + '<p class="sub" style="margin:0 0 12px;">这一步回答：具体下多少手，什么情况下要降仓。</p><table><thead><tr><th>场景</th><th class="num">建议比率</th><th>说明</th></tr></thead><tbody>'
     + '<tr><td>常规库存保值（推荐）</td><td class="num">'+fmt(hg.hQty*0.75,2)+' ~ '+fmt(hg.hQty,2)+'</td><td>按 ECM 比率打七五折到全额，留出基差容错</td></tr>'
     + '<tr><td>采购锁价（担心下跌）</td><td class="num">'+fmt(hg.hQty*0.5,2)+' ~ '+fmt(hg.hQty*0.8,2)+'</td><td>协整不成立时不宜满仓锁价</td></tr>'
     + '<tr><td>相关性走弱期</td><td class="num">0 ~ '+fmt(hg.hQty*0.4,2)+'</td><td>滚动相关跌破 0.3 时降仓或离场</td></tr>'
@@ -1625,6 +1675,25 @@ function render(R){
     + '协整不成立时，任何比率的套保都只是战术性对冲，不能当作锁价工具。结论需结合实际库存、资金与采购节奏判断。'
     + '</p></div>';
 
+  // 指标口径速查表（附录）
+  html += '<div class="card"><h2><span class="no">11</span>指标口径速查表</h2>'
+    + '<p class="sub" style="margin:0 0 12px;">被追问某个数字怎么来的，翻这一页。公式为符号形式，具体数字代入见各模块的「计算过程」。</p>'
+    + '<div class="tbl-wrap"><table><thead><tr><th style="width:20%">指标</th><th style="width:26%">衡量什么</th><th style="width:30%">怎么算</th><th>判断标准</th></tr></thead><tbody>'
+    + '<tr><td>收益率相关系数 r</td><td>两者日间波动是否同向</td><td><span class="fx">r = corr(ln ΔS, ln ΔF)</span></td><td>&gt;0.5 可套保；0.3~0.5 谨慎；&lt;0.3 不宜</td></tr>'
+    + '<tr><td>滚动相关系数</td><td>关系是否稳定、有没有走弱</td><td><span class="fx">'+c.win+' 期窗口滚动计算 r</span></td><td>连续 4 周 &lt;0.3 降仓</td></tr>'
+    + '<tr><td>ADF 统计量</td><td>序列能否直接拿来做回归</td><td><span class="fx">含常数项 ADF，AIC 选滞后阶</span></td><td>&lt; -2.86（5%）为平稳</td></tr>'
+    + '<tr><td>EG 协整统计量</td><td>有无长期均衡关系</td><td><span class="fx">残差序列做 ADF</span></td><td>&lt; -3.34（5%）协整成立</td></tr>'
+    + '<tr><td>Johansen 迹统计量</td><td>协整关系有几个</td><td><span class="fx">特征值迹统计量，r=0 检验</span></td><td>&gt; 15.41（5%）至少 1 个</td></tr>'
+    + '<tr><td>β（收益率口径）</td><td>按货值算的覆盖比例</td><td><span class="fx">OLS / ECM 回归斜率</span></td><td>理论 0~1；&gt;1 为超额覆盖</td></tr>'
+    + '<tr><td>h（数量口径）</td><td>每吨现货配多少吨期货</td><td><span class="fx">h = β × S̄ ÷ F̄</span></td><td>直接用 β 当吨数会超额对冲</td></tr>'
+    + '<tr><td>HE 对冲效率</td><td>风险消掉多少（方差比）</td><td><span class="fx">HE = 1 − Var(套保) ÷ Var(未套保)</span></td><td>&gt;50% 好；20~50% 一般；&lt;20% 不值得</td></tr>'
+    + '<tr><td>玉米因子 t 值</td><td>第二因子是否显著</td><td><span class="fx">双因子回归系数 ÷ 标准误</span></td><td>&gt;1.96 显著（5% 水平）</td></tr>'
+    + '<tr><td>VIF</td><td>两个因子的共线程度</td><td><span class="fx">VIF = 1 ÷ (1 − ρ²)</span></td><td>&gt;5 有共线；&gt;10 严重</td></tr>'
+    + '<tr><td>基差标准差</td><td>套保后消不掉的残余风险</td><td><span class="fx">std(S − F)</span></td><td>占现货均价比例越低越好</td></tr>'
+    + '</tbody></table></div>'
+    + '<div class="callout">速查表里的临界值都是 5% 显著性水平下的常用阈值，不是绝对标准。样本短于 50 期时，协整和 ADF 的检验功效会明显下降，结论只能当参考。</div>'
+    + '</div>';
+
   html += '<div style="text-align:center;margin-top:26px;font-size:12px;color:#8c857a;">'
     + '数据来源：' + esc(R._src?R._src.file:'用户上传') + ' · 分析时间 ' + new Date().toLocaleString('zh-CN')
     + '</div>';
@@ -1633,8 +1702,22 @@ function render(R){
   bindConv(hg, m);
   var pb = $('#btn-pdf');
   if(pb) pb.addEventListener('click', function(){ window.print(); });
+  var od = $('#opt-detail');
+  if(od) od.addEventListener('change', function(){
+    var on = this.checked;
+    if(document.body && document.body.classList) document.body.classList.toggle('show-howto', on);
+    var ds = document.querySelectorAll('details.howto');
+    for(var i=0;i<ds.length;i++){ if(on) ds[i].setAttribute('open',''); else ds[i].removeAttribute('open'); }
+  });
 }
 
+function howto(title, formula, plug, read){
+  return '<details class="howto"><summary>'+esc(title)+'</summary>'
+    + '<div class="hw-step"><b>公式</b><code>'+formula+'</code></div>'
+    + '<div class="hw-step"><b>代入本例</b><code>'+plug+'</code></div>'
+    + '<div class="hw-step"><b>怎么读</b>'+read+'</div>'
+    + '</details>';
+}
 function kpi(lab, val, note){
   return '<div class="kpi"><div class="lab">'+esc(lab)+'</div><div class="val">'+val+'</div>'
        + (note?'<div class="note">'+note+'</div>':'')+'</div>';
