@@ -161,7 +161,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
 /* 打印 / 导出 PDF */
 .print-only{display:none;}
 @media print{
-  @page{size:A4;margin:14mm 12mm;}
+  @page{size:A4 landscape;margin:12mm 14mm;}
   html,body{background:#fff !important;}
   body{font-size:10.5pt;color:#000;}
   .wrap{max-width:none !important;padding:0 !important;}
@@ -189,7 +189,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
     -webkit-print-color-adjust:exact;print-color-adjust:exact;
   }
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-  svg{max-width:100%;height:auto;}
+  svg{width:100% !important;max-width:920px;height:auto !important;}
   /* 换算示例里的输入框转成纯文本样式 */
   .conv input{
     border:none !important;background:transparent !important;
