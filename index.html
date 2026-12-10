@@ -239,7 +239,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
   <div class="wrap">
     <h1>期现交叉套保分析工具</h1>
     <p>上传价格数据，自动完成相关性诊断、协整检验、套保比率测算与效果回测</p>
-    <div class="tagline">Excel 模板：日期 · 胚芽粕现货 · 豆粕期货主力</div>
+    <div class="tagline">Excel 模板：日期 · 现货价格 · 期货价格（第三列可选第二个期货品种）</div>
   </div>
 </header>
 
@@ -254,7 +254,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
       </svg>
       <b>拖拽 Excel 文件到这里</b>
       <span>或点击选择文件 · 支持 .xlsx / .xls / .csv</span>
-      <div class="hint">表头需包含：日期、胚芽粕价格、豆粕期货价格（列名可不同，上传后可手动指定）</div>
+      <div class="hint">表头需包含：日期、现货价格、期货价格（列名可不同，上传后可手动指定；第三列可加第二个期货品种）</div>
     </div>
     <input type="file" id="file" accept=".xlsx,.xls,.csv" class="hidden">
     <div id="up-err" class="err hidden" style="margin-top:14px;"></div>
@@ -275,9 +275,9 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
       <p class="sub">已自动识别，如有偏差可手动调整。</p>
       <div class="params">
         <div class="fld"><label>日期列</label><select id="col-date"></select></div>
-        <div class="fld"><label>胚芽粕现货列（元/吨）</label><select id="col-spot"></select></div>
-        <div class="fld"><label>豆粕期货列（元/吨）</label><select id="col-fut"></select></div>
-        <div class="fld"><label>玉米期货列（元/吨，可选）</label><select id="col-corn"></select></div>
+        <div class="fld"><label>现货列（元/吨）</label><select id="col-spot"></select></div>
+        <div class="fld"><label>期货列（元/吨）</label><select id="col-fut"></select></div>
+        <div class="fld"><label>第二品种期货列（可选）</label><select id="col-corn"></select></div>
       </div>
       <div class="params" style="margin-top:8px;">
         <div class="fld"><label>分析频率</label>
@@ -299,7 +299,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
 
     <div class="card">
       <h2><span class="no">01</span>数据预览</h2>
-      <div class="tbl-wrap pv"><table id="pv-table"><thead><tr><th>日期</th><th class="num">胚芽粕现货</th><th class="num">豆粕期货</th><th class="num">基差</th></tr></thead><tbody></tbody></table></div>
+      <div class="tbl-wrap pv"><table id="pv-table"><thead><tr><th>日期</th><th class="num">现货</th><th class="num">期货</th><th class="num">基差</th></tr></thead><tbody></tbody></table></div>
     </div>
   </div>
 
@@ -332,7 +332,7 @@ var o=((a=s[17])==null?void 0:a[0])?Ob(e,e[_b(s[17][0].data)][0]):[];var l=vb(s[
 var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.s.r;c<=n.e.r;++c){i=Ta(c);for(f=n.s.c;f<=n.e.c;++f){r=s[f]+i;t=l?(e[c]||[])[f]:e[r];a="";if(t===undefined)continue;else if(t.F!=null){r=t.F;if(!t.f)continue;a=t.f;if(r.indexOf(":")==-1)r=r+":"+r}if(t.f!=null)a=t.f;else if(t.t=="z")continue;else if(t.t=="n"&&t.v!=null)a=""+t.v;else if(t.t=="b")a=t.v?"TRUE":"FALSE";else if(t.w!==undefined)a="'"+t.w;else if(t.v===undefined)continue;else if(t.t=="s")a="'"+t.v;else a=""+t.v;o[o.length]=r+"="+a}}return o}function xw(e,r,t){var a=t||{};var n=+!a.skipHeader;var i=e||{};var s=0,f=0;if(i&&a.origin!=null){if(typeof a.origin=="number")s=a.origin;else{var o=typeof a.origin=="string"?Oa(a.origin):a.origin;s=o.r;f=o.c}}var l;var c={s:{c:0,r:0},e:{c:f,r:s+r.length-1+n}};if(i["!ref"]){var h=Da(i["!ref"]);c.e.c=Math.max(c.e.c,h.e.c);c.e.r=Math.max(c.e.r,h.e.r);if(s==-1){s=h.e.r+1;c.e.r=s+r.length-1+n}}else{if(s==-1){s=0;c.e.r=r.length-1+n}}var u=a.header||[],d=0;r.forEach(function(e,r){rr(e).forEach(function(t){if((d=u.indexOf(t))==-1)u[d=u.length]=t;var o=e[t];var c="z";var h="";var v=Ra({c:f+d,r:s+r+n});l=Rw(i,v);if(o&&typeof o==="object"&&!(o instanceof Date)){i[v]=o}else{if(typeof o=="number")c="n";else if(typeof o=="boolean")c="b";else if(typeof o=="string")c="s";else if(o instanceof Date){c="d";if(!a.cellDates){c="n";o=fr(o)}h=a.dateNF||X[14]}else if(o===null&&a.nullError){c="e";o=0}if(!l)i[v]=l={t:c,v:o};else{l.t=c;l.v=o;delete l.w;delete l.R;if(h)l.z=h}if(h)l.z=h}})});c.e.c=Math.max(c.e.c,f+u.length-1);var v=Ta(s);if(n)for(d=0;d<u.length;++d)i[ya(d+f)+v]={t:"s",v:u[d]};i["!ref"]=Na(c);return i}function Ow(e,r){return xw(null,e,r)}function Rw(e,r,t){if(typeof r=="string"){if(Array.isArray(e)){var a=Oa(r);if(!e[a.r])e[a.r]=[];return e[a.r][a.c]||(e[a.r][a.c]={t:"z"})}return e[r]||(e[r]={t:"z"})}if(typeof r!="number")return Rw(e,Ra(r));return Rw(e,Ra({r:r,c:t||0}))}function Iw(e,r){if(typeof r=="number"){if(r>=0&&e.SheetNames.length>r)return r;throw new Error("Cannot find sheet # "+r)}else if(typeof r=="string"){var t=e.SheetNames.indexOf(r);if(t>-1)return t;throw new Error("Cannot find sheet name |"+r+"|")}else throw new Error("Cannot find sheet |"+r+"|")}function Nw(){return{SheetNames:[],Sheets:{}}}function Dw(e,r,t,a){var n=1;if(!t)for(;n<=65535;++n,t=undefined)if(e.SheetNames.indexOf(t="Sheet"+n)==-1)break;if(!t||e.SheetNames.length>=65535)throw new Error("Too many worksheets");if(a&&e.SheetNames.indexOf(t)>=0){var i=t.match(/(^.*?)(\d+)$/);n=i&&+i[2]||0;var s=i&&i[1]||t;for(++n;n<=65535;++n)if(e.SheetNames.indexOf(t=s+n)==-1)break}Jp(t);if(e.SheetNames.indexOf(t)>=0)throw new Error("Worksheet with name |"+t+"| already exists!");e.SheetNames.push(t);e.Sheets[t]=r;return t}function Fw(e,r,t){if(!e.Workbook)e.Workbook={};if(!e.Workbook.Sheets)e.Workbook.Sheets=[];var a=Iw(e,r);if(!e.Workbook.Sheets[a])e.Workbook.Sheets[a]={};switch(t){case 0:;case 1:;case 2:break;default:throw new Error("Bad sheet visibility setting "+t);}e.Workbook.Sheets[a].Hidden=t}function Pw(e,r){e.z=r;return e}function Lw(e,r,t){if(!r){delete e.l}else{e.l={Target:r};if(t)e.l.Tooltip=t}return e}function Mw(e,r,t){return Lw(e,"#"+r,t)}function Uw(e,r,t){if(!e.c)e.c=[];e.c.push({t:r,a:t||"SheetJS"})}function Bw(e,r,t,a){var n=typeof r!="string"?r:Da(r);var i=typeof r=="string"?r:Na(r);for(var s=n.s.r;s<=n.e.r;++s)for(var f=n.s.c;f<=n.e.c;++f){var o=Rw(e,s,f);o.t="n";o.F=i;delete o.v;if(s==n.s.r&&f==n.s.c){o.f=t;if(a)o.D=true}}return e}var Ww={encode_col:ya,encode_row:Ta,encode_cell:Ra,encode_range:Na,decode_col:Ca,decode_row:ka,split_cell:xa,decode_cell:Oa,decode_range:Ia,format_cell:Pa,sheet_add_aoa:Ma,sheet_add_json:xw,sheet_add_dom:Gm,aoa_to_sheet:Ua,json_to_sheet:Ow,table_to_sheet:jm,table_to_book:Xm,sheet_to_csv:yw,sheet_to_txt:Sw,sheet_to_json:Aw,sheet_to_html:Vm,sheet_to_formulae:_w,sheet_to_row_object_array:Aw,sheet_get_cell:Rw,book_new:Nw,book_append_sheet:Dw,book_set_sheet_visibility:Fw,cell_set_number_format:Pw,cell_set_hyperlink:Lw,cell_set_internal_link:Mw,cell_add_comment:Uw,sheet_set_array_formula:Bw,consts:{SHEET_VISIBLE:0,SHEET_HIDDEN:1,SHEET_VERY_HIDDEN:2}};var Hw;function zw(e){Hw=e}function Vw(e,r){var t=Hw();var a=r==null?{}:r;if(e==null||e["!ref"]==null){t.push(null);return t}var n=Da(e["!ref"]);var i=a.FS!==undefined?a.FS:",",s=i.charCodeAt(0);var f=a.RS!==undefined?a.RS:"\n",o=f.charCodeAt(0);var l=new RegExp((i=="|"?"\\|":i)+"+$");var c="",h=[];a.dense=Array.isArray(e);var u=a.skipHidden&&e["!cols"]||[];var d=a.skipHidden&&e["!rows"]||[];for(var v=n.s.c;v<=n.e.c;++v)if(!(u[v]||{}).hidden)h[v]=ya(v);var p=n.s.r;var g=false,m=0;t._read=function(){if(!g){g=true;return t.push("\ufeff")}while(p<=n.e.r){++p;if((d[p-1]||{}).hidden)continue;c=Cw(e,n,p-1,h,s,o,i,a);if(c!=null){if(a.strip)c=c.replace(l,"");if(c||a.blankrows!==false)return t.push((m++?f:"")+c)}}return t.push(null)};return t}function Gw(e,r){var t=Hw();var a=r||{};var n=a.header!=null?a.header:Bm;var i=a.footer!=null?a.footer:Wm;t.push(n);var s=Ia(e["!ref"]);a.dense=Array.isArray(e);t.push(zm(e,s,a));var f=s.s.r;var o=false;t._read=function(){if(f>s.e.r){if(!o){o=true;t.push("</table>"+i)}return t.push(null)}while(f<=s.e.r){t.push(Um(e,s,f,a));++f;break}};return t}function jw(e,r){var t=Hw({objectMode:true});if(e==null||e["!ref"]==null){t.push(null);return t}var a={t:"n",v:0},n=0,i=1,s=[],f=0,o="";var l={s:{r:0,c:0},e:{r:0,c:0}};var c=r||{};var h=c.range!=null?c.range:e["!ref"];if(c.header===1)n=1;else if(c.header==="A")n=2;else if(Array.isArray(c.header))n=3;switch(typeof h){case"string":l=Da(h);break;case"number":l=Da(e["!ref"]);l.s.r=h;break;default:l=h;}if(n>0)i=0;var u=Ta(l.s.r);var d=[];var v=0;var p=Array.isArray(e);var g=l.s.r,m=0;var b={};if(p&&!e[g])e[g]=[];var w=c.skipHidden&&e["!cols"]||[];var k=c.skipHidden&&e["!rows"]||[];for(m=l.s.c;m<=l.e.c;++m){if((w[m]||{}).hidden)continue;d[m]=ya(m);a=p?e[g][m]:e[d[m]+u];switch(n){case 1:s[m]=m-l.s.c;break;case 2:s[m]=d[m];break;case 3:s[m]=c.header[m-l.s.c];break;default:if(a==null)a={w:"__EMPTY",t:"s"};o=f=Pa(a,null,c);v=b[f]||0;if(!v)b[f]=1;else{do{o=f+"_"+v++}while(b[o]);b[f]=v;b[o]=1}s[m]=o;}}g=l.s.r+i;t._read=function(){while(g<=l.e.r){if((k[g-1]||{}).hidden)continue;var r=Tw(e,l,g,d,n,s,p,c);++g;if(r.isempty===false||(n===1?c.blankrows!==false:!!c.blankrows)){t.push(r.row);return}}return t.push(null)};return t}var Xw={to_json:jw,to_html:Gw,to_csv:Vw,set_readable:zw};if(typeof vm!=="undefined")e.parse_xlscfb=vm;e.parse_zip=Xb;e.read=iw;e.readFile=sw;e.readFileSync=sw;e.write=gw;e.writeFile=bw;e.writeFileSync=bw;e.writeFileAsync=kw;e.utils=Ww;e.writeXLSX=pw;e.writeFileXLSX=ww;e.SSF=Ve;if(typeof Xw!=="undefined")e.stream=Xw;if(typeof Ke!=="undefined")e.CFB=Ke;if(typeof require!=="undefined"){var $w=undefined;if(($w||{}).Readable)zw($w.Readable)}}if(typeof exports!=="undefined")make_xlsx_lib(exports);else if(typeof module!=="undefined"&&module.exports)make_xlsx_lib(module.exports);else if(typeof define==="function"&&define.amd)define("xlsx",function(){if(!XLSX.version)make_xlsx_lib(XLSX);return XLSX});else make_xlsx_lib(XLSX);if(typeof window!=="undefined"&&!window.XLSX)try{window.XLSX=XLSX}catch(e){}
 </script>
 <script>/* ============================================================
-   胚芽粕 / 豆粕 交叉套保分析引擎
+   期现交叉套保分析引擎（品种由输入表头动态决定）
    纯 JS 实现，浏览器与 Node 共用
    ============================================================ */
 (function (root) {
@@ -775,10 +775,23 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
 
   /* ---------------- 主分析 ---------------- */
-  /* ---------------- 双因子（豆粕 + 玉米） ---------------- */
-  function dualFactor(recs) {
+  /* ---------------- 品种名称（由表头解析传入） ---------------- */
+  function normalizeNames(x) {
+    x = x || {};
+    function pick(v) {
+      if (typeof v !== 'string') return '';
+      v = v.replace(/[\s\u3000]/g, '');
+      return (v && v.length <= 10) ? v : '';
+    }
+    return { spot: pick(x.spot), fut: pick(x.fut), corn: pick(x.corn) };
+  }
+  function futWord(nm) { return nm.fut ? nm.fut + '期货' : '期货'; }
+  function cornWord(nm) { return nm.corn || '第二品种'; }
+
+  /* ---------------- 双因子（主期货 + 第二品种） ---------------- */
+  function dualFactor(recs, nm) {
     const sub = recs.filter(function (r) { return r.c !== null; });
-    if (sub.length < 40) return { ok: false, reason: '玉米列有效样本不足 40 条（当前 ' + sub.length + ' 条），无法做双因子分析' };
+    if (sub.length < 40) return { ok: false, reason: cornWord(nm) + '列有效样本不足 40 条（当前 ' + sub.length + ' 条），无法做双因子分析' };
     const S2 = sub.map(function (r) { return r.s; });
     const F2 = sub.map(function (r) { return r.f; });
     const C2 = sub.map(function (r) { return r.c; });
@@ -789,7 +802,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       rC.push(Math.log(C2[i] / C2[i - 1]));
     }
     if (!(sd(rS) > 0) || !(sd(rF) > 0) || !(sd(rC) > 0))
-      return { ok: false, reason: '玉米或豆粕价格序列没有波动，无法做双因子分析' };
+      return { ok: false, reason: cornWord(nm) + '或' + futWord(nm) + '价格序列没有波动，无法做双因子分析' };
 
     const corrSF = corr(rS, rF), corrSC = corr(rS, rC), corrFC = corr(rF, rC);
     const f1 = ols(rS, rF.map(function (v) { return [1, v]; }));
@@ -824,16 +837,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     let verdict, level;
     if (sigCorn && gain >= 0.05) {
-      verdict = '玉米因子显著且能明显提升对冲效率，建议按比例同时建仓两个品种';
+      verdict = cornWord(nm) + '因子显著且能明显提升对冲效率，建议按比例同时建仓两个品种';
       level = 'ok';
     } else if (sigCorn && gain < 0.05) {
-      verdict = '玉米因子统计显著，但对冲效率提升有限，单用豆粕期货已足够';
+      verdict = cornWord(nm) + '因子统计显著，但对冲效率提升有限，单用' + futWord(nm) + '已足够';
       level = 'weak';
     } else if (Math.abs(tCorn) >= 1.5) {
-      verdict = '玉米因子边缘显著，提升幅度不足以抵消多品种成本，暂不建议引入';
+      verdict = cornWord(nm) + '因子边缘显著，提升幅度不足以抵消多品种成本，暂不建议引入';
       level = 'weak';
     } else {
-      verdict = '玉米因子不显著，不建议引入玉米期货，维持单因子豆粕套保';
+      verdict = cornWord(nm) + '因子不显著，不建议引入' + cornWord(nm) + '期货，维持单因子' + futWord(nm) + '套保';
       level = 'bad';
     }
 
@@ -971,10 +984,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     // 基差
     const basis = basisStats(S, F);
 
-    // 双因子（有玉米列才算）
+    // 品种名称（缺省时用中性词）
+    const nm = normalizeNames(input.names);
+
+    // 双因子（有第二品种列才算）
     const hasCorn = recs.some(function (r) { return r.c !== null; });
-    const dual = hasCorn ? dualFactor(recs)
-      : { ok: false, reason: '未提供玉米期货列（Excel 中没有玉米价格列，或该列全部为空），跳过双因子分析' };
+    const dual = hasCorn ? dualFactor(recs, nm)
+      : { ok: false, reason: '未提供' + cornWord(nm) + '期货列（Excel 中没有' + cornWord(nm) + '价格列，或该列全部为空），跳过双因子分析' };
 
     // 换算示例
     const lotSize = opts.lotSize || 10;
@@ -998,11 +1014,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       verdict = '相关性偏弱，套保效果有限，建议降低比率或放弃';
       verdictLevel = 'weak';
     } else {
-      verdict = '相关性过低，豆粕期货不构成有效对冲工具';
+      verdict = '相关性过低，' + futWord(nm) + '不构成有效对冲工具';
       verdictLevel = 'bad';
     }
 
     return {
+      names: nm,
       meta: {
         n: N, retN: retN, freq: freq, medGap: medGap, rawN: rawN, freqMode: freqMode,
         start: D[0], end: D[N - 1],
@@ -1183,8 +1200,10 @@ function setupMapping(){
   }
 
   var gi = {date:-1, spot:-1, fut:-1, corn:-1};
-  var spotKeys = ['胚芽粕','玉米胚芽','胚芽','现货','spot','spotprice','s'];
-  var futKeys  = ['豆粕','期货','主力','futures','future','soymeal','meal','m'];
+  // 现货信号词：品种名或"现货/价格"等
+  var spotKeys = ['现货','价格','报价','spot','price','胚芽','麸皮','次粉','豆皮','米糠','菜粕','棉粕','玉米','小麦','大麦','高粱','粕','粉','皮'];
+  // 期货信号词：只认强信号，避免把"豆粕价格"这类现货列误判
+  var futKeys  = ['期货','主力','连续','futures','future','contract','fut'];
   var dateKeys = ['日期','date','时间','day','time','交易日'];
 
   h.forEach(function(t,i){
@@ -1197,20 +1216,22 @@ function setupMapping(){
     if(v0 instanceof Date || !isNaN(Date.parse(String(v0)))) gi.date = 0;
   }
 
+  // 先扫期货列（强信号），再扫现货列；期货列按出现顺序：第 1 列主期货，第 2 列第二品种
+  var futCands = [];
   h.forEach(function(t,i){
     if(i===gi.date) return;
     var s = String(t).toLowerCase().replace(/\s|\(|\)|（|）|元|吨|\/|、/g,'');
-    // 玉米列：含“玉米”/corn 且不含“胚芽”，避免把“玉米胚芽粕”误判
-    var isCorn = (s.indexOf('玉米')>=0 || s.indexOf('corn')>=0) && s.indexOf('胚芽')<0;
-    if(isCorn && gi.corn<0){ gi.corn = i; return; }
-    var isFut = futKeys.some(function(k){ return s.indexOf(k)>=0; });
-    var isSpot = spotKeys.some(function(k){ return s.indexOf(k)>=0; });
-    if(isFut && gi.fut<0 && gi.corn!==i) gi.fut = i;
-    else if(isSpot && gi.spot<0 && gi.fut!==i && gi.corn!==i) gi.spot = i;
+    if(!s) return;
+    if(futKeys.some(function(k){ return s.indexOf(k)>=0; })){ futCands.push(i); return; }
+    if(gi.spot<0 && spotKeys.some(function(k){ return s.indexOf(k)>=0; })) gi.spot = i;
   });
+  // 现货列没识别出来时，把第一列期货候选让给现货
+  if(gi.spot<0 && futCands.length>1){ gi.spot = futCands.shift(); }
+  if(futCands.length) gi.fut = futCands[0];
+  if(futCands.length>1) gi.corn = futCands[1];
 
-  // 兜底：剩余数字列按顺序分配
-  if(gi.spot<0 || gi.fut<0){
+  // 兜底：剩余数字列按顺序分配（第二品种列也可能是"XX价格"这类弱信号表头）
+  if(gi.spot<0 || gi.fut<0 || gi.corn<0){
     var numCols = [];
     for(var c=0;c<h.length;c++){
       if(c===gi.date) continue;
@@ -1242,6 +1263,29 @@ function setupMapping(){
   $('#col-corn').onchange = renderPreview;
 }
 
+/* 从表头提取品种名，如「胚芽粕现货(元/吨)」→「胚芽粕」、「玉米期货主力」→「玉米」 */
+function pickName(raw, dflt){
+  if(raw === null || raw === undefined || raw === '') return dflt || '';
+  var s = String(raw).replace(/[（(][^）)]*[）)]/g,'').replace(/[\s\u3000]/g,'');
+  s = s.replace(/(现货价格|现货均价|现货报价|现货价|现货|价格|均价|报价|收盘价|结算价|元每吨|元\/吨)/g,'');
+  s = s.replace(/(期货主力连续|期货主力合约|期货连续|期货主力|主力连续|连续合约|主力合约|期货价格|期货|主力|连续)/g,'');
+  s = s.replace(/^[A-Za-z0-9_\-]+/,'');
+  s = s.replace(/^[\-_.]+|[\-_.]+$/g,'');
+  if(!/[\u4e00-\u9fa5]/.test(s)) return dflt || '';
+  if(s.length > 8) return dflt || '';
+  return s;
+}
+/* 当前列选择对应的品种名 */
+function curNames(){
+  if(!RAW || !RAW.header) return {spot:'', fut:'', corn:''};
+  var ci = {spot:+$('#col-spot').value, fut:+$('#col-fut').value, corn:+$('#col-corn').value};
+  return {
+    spot: (ci.spot>=0 && ci.spot<RAW.header.length) ? pickName(RAW.header[ci.spot],'') : '',
+    fut:  (ci.fut>=0  && ci.fut<RAW.header.length)  ? pickName(RAW.header[ci.fut],'')  : '',
+    corn: (ci.corn>=0 && ci.corn<RAW.header.length) ? pickName(RAW.header[ci.corn],'') : ''
+  };
+}
+
 function extract(){
   var ci = {
     date: +$('#col-date').value,
@@ -1261,7 +1305,14 @@ function extract(){
       corn.push(isFinite(cv) && cv>0 ? cv : null);
     }
   });
-  return {dates:dates, spot:spot, fut:fut, corn: hasCorn ? corn : null, bad:bad};
+  return {
+    dates:dates, spot:spot, fut:fut, corn: hasCorn ? corn : null, bad:bad,
+    names: {
+      spot: pickName(RAW.header[ci.spot], ''),
+      fut:  pickName(RAW.header[ci.fut], ''),
+      corn: hasCorn ? pickName(RAW.header[ci.corn], '') : ''
+    }
+  };
 }
 
 function toNum(v){
@@ -1295,8 +1346,9 @@ function renderPreview(){
   var ci = {date:+$('#col-date').value, spot:+$('#col-spot').value, fut:+$('#col-fut').value, corn:+$('#col-corn').value};
   var hasCorn = ci.corn >= 0 && RAW.header && ci.corn < RAW.header.length;
   var h = RAW.header;
-  var html = '<thead><tr><th>日期</th><th class="num">胚芽粕现货</th><th class="num">豆粕期货</th>'
-           + (hasCorn?'<th class="num">玉米期货</th>':'')
+  var nm = curNames();
+  var html = '<thead><tr><th>日期</th><th class="num">'+(nm.spot||'现货')+'</th><th class="num">'+(nm.fut?nm.fut+'期货':'期货')+'</th>'
+           + (hasCorn?'<th class="num">'+(nm.corn?nm.corn+'期货':'第二品种')+'</th>':'')
            + '<th class="num">基差</th></tr></thead><tbody>';
   var n = Math.min(8, RAW.rows.length);
   for(var i=0;i<n;i++){
@@ -1335,7 +1387,7 @@ $('#btn-run').addEventListener('click', function(){
       var win = parseFloat($('#opt-win').value);
       if(isFinite(win) && win >= 8) opts.window = Math.round(win);
 
-      var R = Stats.analyze({dates:ex.dates, spot:ex.spot, fut:ex.fut, corn:ex.corn, opts:opts});
+      var R = Stats.analyze({dates:ex.dates, spot:ex.spot, fut:ex.fut, corn:ex.corn, names:ex.names, opts:opts});
       R._src = { file: RAW.fileName, bad: ex.bad };
       render(R);
       $('#stage-result').classList.remove('hidden');
@@ -1446,8 +1498,8 @@ function scatterChart(x, y, slope, intercept, cfg){
     var x1=xMin, x2=xMax, y1=intercept+slope*x1, y2=intercept+slope*x2;
     s+='<line x1="'+sx(x1).toFixed(1)+'" y1="'+sy(y1).toFixed(1)+'" x2="'+sx(x2).toFixed(1)+'" y2="'+sy(y2).toFixed(1)+'" stroke="#a8621b" stroke-width="2.2"/>';
   }
-  s+='<text x="'+(P.l+iw/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="11" fill="#6b655c">豆粕期货收益率</text>';
-  s+='<text x="14" y="'+(P.t+ih/2)+'" text-anchor="middle" font-size="11" fill="#6b655c" transform="rotate(-90 14 '+(P.t+ih/2)+')">胚芽粕收益率</text>';
+  s+='<text x="'+(P.l+iw/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="11" fill="#6b655c">'+((cfg&&cfg.xLab)||'期货收益率')+'</text>';
+  s+='<text x="14" y="'+(P.t+ih/2)+'" text-anchor="middle" font-size="11" fill="#6b655c" transform="rotate(-90 14 '+(P.t+ih/2)+')">'+((cfg&&cfg.yLab)||'现货收益率')+'</text>';
   s+='</svg>';
   return s;
 }
@@ -1486,6 +1538,12 @@ function histChart(vals, cfg){
 /* ================= 结果渲染 ================= */
 function render(R){
   var m=R.meta, c=R.corr, st=R.stationarity, co=R.coint, hg=R.hedge, bt=R.backtest, bs=R.basis, du=R.dual;
+  var NM = R.names || {spot:'',fut:'',corn:''};
+  var SPW = NM.spot || '现货';                    // 现货品种名
+  var FUW = NM.fut ? NM.fut+'期货' : '期货';       // 主期货全称
+  var FUS = NM.fut || '期货';                      // 主期货简称
+  var COW = NM.corn || '第二品种';                 // 第二品种简称
+  var COF = NM.corn ? NM.corn+'期货' : '第二品种';  // 第二品种全称
   var html='';
 
   // 结果工具栏
@@ -1511,8 +1569,8 @@ function render(R){
   html += '<div class="card"><h2><span class="no">01</span>数据概览</h2><div class="kpis">'
     + kpi('分析样本', fmt(m.n,0)+' 期', (m.rawN!==m.n?('原始 '+fmt(m.rawN,0)+' 条，已按'+m.freq+'聚合'):m.freq))
     + kpi('时间区间', dateStr(m.start).slice(2), dateStr(m.end))
-    + kpi('胚芽粕均价', fmt(m.spotMean,0), '区间 '+fmt(m.spotMin,0)+' ~ '+fmt(m.spotMax,0))
-    + kpi('豆粕期货均价', fmt(m.futMean,0), '区间 '+fmt(m.futMin,0)+' ~ '+fmt(m.futMax,0))
+    + kpi(SPW+'均价', fmt(m.spotMean,0), '区间 '+fmt(m.spotMin,0)+' ~ '+fmt(m.spotMax,0))
+    + kpi(FUW+'均价', fmt(m.futMean,0), '区间 '+fmt(m.futMin,0)+' ~ '+fmt(m.futMax,0))
     + kpi('年化波动（现货）', pct(m.spotAnnualVol,1), '期货 '+pct(m.futAnnualVol,1))
     + '</div>'
     + '<p class="sub" style="margin-top:12px;">有效样本 '+fmt(m.n,0)+' 期；剔除 '+fmt(R._src?R._src.bad:0,0)+' 条无效行。价格为元/吨。</p></div>';
@@ -1529,7 +1587,7 @@ function render(R){
     + '<div class="chart">'+lineChart({series:[{name:'滚动相关系数（'+c.win+'期）', color:'#1d3557', data:c.roll.map(function(v,i){return [i,v];})},
         {name:'均值', color:'#a8621b', width:1.2, data:[[0,c.rollMean],[c.roll.length-1,c.rollMean]]}],
         height:250, yDec:2, xFmt:function(v){return Math.round(v);}})+'<div class="cap">横轴为滚动窗口序号，纵轴为相关系数</div></div>'
-    + '<div class="chart">'+scatterChart(R.series.rS, R.series.rF, hg.olsRet?hg.olsRet.beta:NaN, hg.olsRet?hg.olsRet.intercept:0, {height:300})+'<div class="cap">周收益率散点与 OLS 拟合线，斜率即收益率口径套保比率 β = '+fmt(hg.olsRet?hg.olsRet.beta:NaN,3)+'</div></div>'
+    + '<div class="chart">'+scatterChart(R.series.rS, R.series.rF, hg.olsRet?hg.olsRet.beta:NaN, hg.olsRet?hg.olsRet.intercept:0, {height:300, xLab:FUW+'收益率', yLab:SPW+'收益率'})+'<div class="cap">周收益率散点与 OLS 拟合线，斜率即收益率口径套保比率 β = '+fmt(hg.olsRet?hg.olsRet.beta:NaN,3)+'</div></div>'
     + '<div class="callout">价格<b>水平</b>相关只有 '+fmt(c.level,3)+'，而<b>收益率</b>相关 '+fmt(c.ret,3)+'，说明两者靠"同涨同跌的日间波动"关联，而不是靠长期价格趋势绑定。判断能否套保，看收益率相关，不看水平相关。</div>'
     + howto('这个相关系数是怎么算的',
         'x = ln(S_t / S_t-1)      现货周收益率\ny = ln(F_t / F_t-1)      期货周收益率\nr = Σ(x-x̄)(y-ȳ) ÷ √[Σ(x-x̄)² · Σ(y-ȳ)²]',
@@ -1541,10 +1599,10 @@ function render(R){
   html += '<div class="card"><h2><span class="no">03</span>平稳性检验（ADF）</h2>'
     + '<p class="sub" style="margin:0 0 12px;">价格序列能不能直接拿来做回归——不能，得先差分。</p>'
     + '<div class="tbl-wrap"><table><thead><tr><th>序列</th><th class="num">ADF 统计量</th><th class="num">5% 临界值</th><th class="num">滞后阶</th><th>结论</th></tr></thead><tbody>'
-    + adfRow('ln 胚芽粕价格', st.adfSpot)
-    + adfRow('ln 豆粕期货', st.adfFut)
-    + adfRow('Δln 胚芽粕', st.adfDSpot)
-    + adfRow('Δln 豆粕', st.adfDFut)
+    + adfRow('ln '+SPW+'价格', st.adfSpot)
+    + adfRow('ln '+FUW, st.adfFut)
+    + adfRow('Δln '+SPW, st.adfDSpot)
+    + adfRow('Δln '+FUW, st.adfDFut)
     + '</tbody></table></div>'
     + '<div class="callout">价格序列不平稳（不能直接回归），一阶差分平稳——这是做协整检验和收益率建模的前提。</div></div>';
 
@@ -1559,12 +1617,12 @@ function render(R){
     + '</tbody></table></div>'
     + (R.verdict.cointOK
         ? '<div class="callout ok">协整成立：两者存在长期均衡关系，可以做<b>较长期</b>的交叉套保，价差偏离会回归。</div>'
-        : '<div class="callout warn">协整不成立：两者没有稳定的长期均衡关系，<b>不能做长期锁价</b>。豆粕期货只能做短期战术对冲，价差可能持续偏离而不回归。</div>')
+        : '<div class="callout warn">协整不成立：两者没有稳定的长期均衡关系，<b>不能做长期锁价</b>。'+FUW+'只能做短期战术对冲，价差可能持续偏离而不回归。</div>')
     + '</div>';
 
   // 套保比率
   html += '<div class="card"><h2><span class="no">05</span>套保比率</h2>'
-    + '<p class="sub" style="margin:0 0 12px;">一吨胚芽粕要配多少吨豆粕期货。</p>'
+    + '<p class="sub" style="margin:0 0 12px;">一吨'+SPW+'要配多少吨'+FUW+'。</p>'
     + '<div class="tbl-wrap"><table><thead><tr><th>方法</th><th class="num">收益率口径 β</th><th class="num">数量口径 h</th><th class="num">t 值</th><th class="num">R²</th></tr></thead><tbody>'
     + '<tr><td>OLS 最小方差</td><td class="num">'+fmt(hg.olsRet?hg.olsRet.beta:NaN,3)+'</td><td class="num">'+fmt(hg.olsQty?hg.olsQty.h:NaN,3)+'</td><td class="num">'+fmt(hg.olsQty?hg.olsQty.t:NaN,2)+'</td><td class="num">'+fmt(hg.olsQty?hg.olsQty.r2:NaN,3)+'</td></tr>'
     + '<tr><td><b>ECM 误差修正（推荐）</b></td><td class="num">'+fmt(hg.hRet,3)+'</td><td class="num"><b>'+fmt(hg.ecmQty?hg.ecmQty.h:NaN,3)+'</b></td><td class="num">'+fmt(hg.ecmQty?hg.ecmQty.t:NaN,2)+'</td><td class="num">'+fmt(hg.ecmQty?hg.ecmQty.r2:NaN,3)+'</td></tr>'
@@ -1582,44 +1640,47 @@ function render(R){
     + howto('β 怎么换成吨数比 h',
         '收益率回归：ln(S_t/S_t-1) = α + β · ln(F_t/F_t-1) + ε\nβ 的经济含义是"货值覆盖率"\n吨数换算：h = β × S̄ ÷ F̄',
         'β = '+fmt(hg.hRet,4)+'，S̄ = '+fmt(m.spotMean,0)+'，F̄ = '+fmt(m.futMean,0)+'\nh = '+fmt(hg.hRet,4)+' × '+fmt(m.spotMean,0)+' ÷ '+fmt(m.futMean,0)+' = '+fmt(hg.hQty,4)+'\n1000 吨现货 → '+fmt(1000*hg.hQty,0)+' 吨期货 → '+fmt(Math.round(1000*hg.hQty/hg.lotSize),0)+' 手',
-        '回归两边都是百分比变化，所以 β 是<b>按货值</b>算的覆盖率。要把货值比例换成吨数比例，得用均价把价格除掉：胚芽粕比豆粕便宜得多，同样的货值对应更多吨数，所以 h 一定比 β 小。直接把 β 当吨数下单，会超额对冲约 '+fmt(hg.hRet/Math.max(hg.hQty,1e-6),1)+' 倍。')
+        '回归两边都是百分比变化，所以 β 是<b>按货值</b>算的覆盖率。要把货值比例换成吨数比例，得用均价把价格除掉：两者均价不同，同样的货值对应的吨数也不同，所以 h 和 β 一般不相等。直接把 β 当吨数下单，会超额对冲约 '+fmt(hg.hRet/Math.max(hg.hQty,1e-6),1)+' 倍。')
     + '</div>';
 
-  // 双因子（豆粕 + 玉米）
-  html += '<div class="card"><h2><span class="no">06</span>双因子分析（豆粕 + 玉米）</h2>';
+  // 双因子（主期货 + 第二品种）
+  html += '<div class="card"><h2><span class="no">06</span>双因子分析（'+FUS+' + '+COW+'）</h2>';
   if(!du || !du.ok){
-    html += '<div class="callout warn">'+esc(du && du.reason ? du.reason : '未提供玉米期货数据')+'</div>'
-      + '<p class="sub">胚芽粕是玉米深加工副产品，<b>成本端受玉米影响、需求端受豆粕替代影响</b>。'
-      + '若要在定价或套保中同时考虑两个因子，在 Excel 里增加一列玉米期货价格（列名含“玉米”即可）后重新上传，工具会自动识别并给出双因子结果。</p>';
+    html += '<div class="callout warn">'+esc(du && du.reason ? du.reason : '未提供'+COW+'期货数据')+'</div>'
+      + '<p class="sub">'
+      + (NM.spot && NM.spot.indexOf('胚芽粕')>=0
+          ? '胚芽粕是玉米深加工副产品，<b>成本端受玉米影响、需求端受豆粕替代影响</b>。'
+          : '若'+SPW+'的价格同时受两个期货品种影响，可在此检验加入第二品种能否提升解释力。')
+      + '若要在定价或套保中同时考虑两个因子，在 Excel 里增加一列第二个期货品种的价格（列名含“期货”即可）后重新上传，工具会自动识别并给出双因子结果。</p>';
   } else {
-    html += '<p class="sub">用 '+fmt(du.n,0)+' 期收益率，检验在豆粕之外再加入玉米期货，能否提升解释力与对冲效率。</p>'
-      + '<div class="tbl-wrap"><table><thead><tr><th>模型</th><th class="num">豆粕 β</th><th class="num">玉米 β</th><th class="num">R²</th><th class="num">对冲效率 HE</th></tr></thead><tbody>'
-      + '<tr><td>单因子（豆粕）</td><td class="num">'+fmt(du.single.beta,3)+'</td><td class="num">—</td><td class="num">'+fmt(du.single.r2,3)+'</td><td class="num">'+pct(du.single.he,1)+'</td></tr>'
-      + '<tr><td><b>双因子（豆粕+玉米）</b></td>'
+    html += '<p class="sub">用 '+fmt(du.n,0)+' 期收益率，检验在'+FUS+'之外再加入'+COF+'，能否提升解释力与对冲效率。</p>'
+      + '<div class="tbl-wrap"><table><thead><tr><th>模型</th><th class="num">'+FUS+' β</th><th class="num">'+COW+' β</th><th class="num">R²</th><th class="num">对冲效率 HE</th></tr></thead><tbody>'
+      + '<tr><td>单因子（'+FUS+'）</td><td class="num">'+fmt(du.single.beta,3)+'</td><td class="num">—</td><td class="num">'+fmt(du.single.r2,3)+'</td><td class="num">'+pct(du.single.he,1)+'</td></tr>'
+      + '<tr><td><b>双因子（'+FUS+'+'+COW+'）</b></td>'
       + '<td class="num">'+fmt(du.dual.bSoy,3)+' <span style="color:#8c857a;font-size:12px">t='+fmt(du.dual.tSoy,2)+'</span></td>'
       + '<td class="num">'+fmt(du.dual.bCorn,3)+' <span style="color:#8c857a;font-size:12px">t='+fmt(du.dual.tCorn,2)+'</span></td>'
       + '<td class="num">'+fmt(du.dual.r2,3)+'</td><td class="num">'+pct(du.dual.he,1)+'</td></tr>'
       + '</tbody></table></div>'
       + '<div class="kpis">'
-      + kpi('HE 提升', (du.gain>=0?'+':'')+fmt(du.gain*100,1)+'pp', du.gain>=0.05?'值得引入玉米':'提升有限')
-      + kpi('玉米因子 t 值', fmt(du.dual.tCorn,2), Math.abs(du.dual.tCorn)>=2?'统计显著':'不显著')
+      + kpi('HE 提升', (du.gain>=0?'+':'')+fmt(du.gain*100,1)+'pp', du.gain>=0.05?('值得引入'+COW):'提升有限')
+      + kpi(COW+'因子 t 值', fmt(du.dual.tCorn,2), Math.abs(du.dual.tCorn)>=2?'统计显著':'不显著')
       + kpi('VIF', fmt(du.vif,2), du.vif>5?'存在共线性':'共线性可控')
-      + kpi('豆粕-玉米相关', fmt(du.corr.fc,3), '收益率口径')
-      + kpi('胚芽粕-玉米相关', fmt(du.corr.sc,3), '对比豆粕 '+fmt(du.corr.sf,3))
+      + kpi(FUS+'-'+COW+'相关', fmt(du.corr.fc,3), '收益率口径')
+      + kpi(SPW+'-'+COW+'相关', fmt(du.corr.sc,3), '对比'+FUS+' '+fmt(du.corr.sf,3))
       + '</div>'
       + '<div class="tbl-wrap"><table><thead><tr><th>双品种最小方差套保比率</th><th class="num">收益率口径</th><th class="num">数量口径（吨/吨）</th></tr></thead><tbody>'
-      + '<tr><td>豆粕期货</td><td class="num">'+fmt(du.h.soy,3)+'</td><td class="num"><b>'+fmt(du.h.qtySoy,3)+'</b></td></tr>'
-      + '<tr><td>玉米期货</td><td class="num">'+fmt(du.h.corn,3)+'</td><td class="num"><b>'+fmt(du.h.qtyCorn,3)+'</b></td></tr>'
+      + '<tr><td>'+FUW+'</td><td class="num">'+fmt(du.h.soy,3)+'</td><td class="num"><b>'+fmt(du.h.qtySoy,3)+'</b></td></tr>'
+      + '<tr><td>'+COF+'</td><td class="num">'+fmt(du.h.corn,3)+'</td><td class="num"><b>'+fmt(du.h.qtyCorn,3)+'</b></td></tr>'
       + '</tbody></table></div>'
       + '<div class="callout '+(du.level==='ok'?'ok':'warn')+'"><b>'+esc(du.verdict)+'</b><br>'
-      + '残差诊断：单因子残差对玉米回归 t = '+fmt(du.residDiag?du.residDiag.t:NaN,2)+'、R² = '+fmt(du.residDiag?du.residDiag.r2:NaN,3)+'，'
+      + '残差诊断：单因子残差对'+COW+'回归 t = '+fmt(du.residDiag?du.residDiag.t:NaN,2)+'、R² = '+fmt(du.residDiag?du.residDiag.r2:NaN,3)+'，'
       + (du.residDiag && Math.abs(du.residDiag.t)>=2
-          ? '豆粕没解释的部分里确实还含玉米成分，说明存在第二个风险来源。'
-          : '豆粕没解释的部分里玉米成分很少，加一个品种换不来对冲效率，反而多一份保证金和基差风险。')+'</div>'
-      + howto('玉米因子"不显著"意味着什么',
+          ? FUS+'没解释的部分里确实还含'+COW+'成分，说明存在第二个风险来源。'
+          : FUS+'没解释的部分里'+COW+'成分很少，加一个品种换不来对冲效率，反而多一份保证金和基差风险。')+'</div>'
+      + howto(COW+'因子"不显著"意味着什么',
         '单因子：r_S = a + b·r_F + e₁\n双因子：r_S = a\' + b₁·r_F + b₂·r_C + e₂\n增量检验：e₁ = c + d·r_C + u，看 d 的 t 值\n共线性：VIF = 1 ÷ (1 − ρ_FC²)',
-        '玉米 β = '+fmt(du.dual.bCorn,3)+'，t = '+fmt(du.dual.tCorn,2)+'（5% 临界值 1.96）\nR² '+fmt(du.single.r2,3)+' → '+fmt(du.dual.r2,3)+'，HE '+pct(du.single.he,1)+' → '+pct(du.dual.he,1)+'（'+(du.gain>=0?'+':'')+fmt(du.gain*100,1)+'pp）\nVIF = 1 ÷ (1 − '+fmt(du.corr.fc,4)+'²) = '+fmt(du.vif,2),
-        't 值 '+fmt(du.dual.tCorn,2)+' 意味着这个系数的标准误比系数本身还大，连方向都不确定。VIF 只有 '+fmt(du.vif,2)+'（远低于 5），说明不是"被共线性掩盖了"，而是玉米确实没带来增量信息。加它只会多一份保证金、多一条基差。');
+        COW+' β = '+fmt(du.dual.bCorn,3)+'，t = '+fmt(du.dual.tCorn,2)+'（5% 临界值 1.96）\nR² '+fmt(du.single.r2,3)+' → '+fmt(du.dual.r2,3)+'，HE '+pct(du.single.he,1)+' → '+pct(du.dual.he,1)+'（'+(du.gain>=0?'+':'')+fmt(du.gain*100,1)+'pp）\nVIF = 1 ÷ (1 − '+fmt(du.corr.fc,4)+'²) = '+fmt(du.vif,2),
+        't 值 '+fmt(du.dual.tCorn,2)+' 意味着这个系数的标准误比系数本身还大，连方向都不确定。VIF 只有 '+fmt(du.vif,2)+'（远低于 5），说明不是"被共线性掩盖了"，而是'+COW+'确实没带来增量信息。加它只会多一份保证金、多一条基差。');
   }
   html += '</div>';
 
@@ -1677,7 +1738,7 @@ function render(R){
     + 'ECM 含误差修正项与滞后差分项；回测用样本内参数做样本外检验，HE = 1 − Var(套保)/Var(未套保)。'
     + '</p>'
     + '<p style="font-size:13.5px;color:#4a453c;margin:0;">'
-    + '<b>局限：</b>未考虑交割规则、移仓成本与保证金占用；未做品质分层（如普通与低毒胚芽粕价差）；'
+    + '<b>局限：</b>未考虑交割规则、移仓成本与保证金占用；未做品质分层（如不同蛋白、水分标准带来的价差）；'
     + '协整不成立时，任何比率的套保都只是战术性对冲，不能当作锁价工具。结论需结合实际库存、资金与采购节奏判断。'
     + '</p></div>';
 
@@ -1692,7 +1753,7 @@ function render(R){
     + '<tr><td>β（收益率口径）</td><td>按货值算的覆盖比例</td><td><span class="fx">OLS / ECM 回归斜率</span></td><td>理论 0~1；&gt;1 为超额覆盖</td></tr>'
     + '<tr><td>h（数量口径）</td><td>每吨现货配多少吨期货</td><td><span class="fx">h = β × S̄ ÷ F̄</span></td><td>直接用 β 当吨数会超额对冲</td></tr>'
     + '<tr><td>HE 对冲效率</td><td>风险消掉多少（方差比）</td><td><span class="fx">HE = 1 − Var(套保) ÷ Var(未套保)</span></td><td>&gt;50% 好；20~50% 一般；&lt;20% 不值得</td></tr>'
-    + '<tr><td>玉米因子 t 值</td><td>第二因子是否显著</td><td><span class="fx">双因子回归系数 ÷ 标准误</span></td><td>&gt;1.96 显著（5% 水平）</td></tr>'
+    + '<tr><td>第二品种因子 t 值</td><td>第二因子是否显著</td><td><span class="fx">双因子回归系数 ÷ 标准误</span></td><td>&gt;1.96 显著（5% 水平）</td></tr>'
     + '<tr><td>VIF</td><td>两个因子的共线程度</td><td><span class="fx">VIF = 1 ÷ (1 − ρ²)</span></td><td>&gt;5 有共线；&gt;10 严重</td></tr>'
     + '<tr><td>基差标准差</td><td>套保后消不掉的残余风险</td><td><span class="fx">std(S − F)</span></td><td>占现货均价比例越低越好</td></tr>'
     + '</tbody></table></div>'
