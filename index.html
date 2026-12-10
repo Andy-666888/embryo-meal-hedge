@@ -729,11 +729,17 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const b = spot.map((s, i) => s - fut[i]);
     const r = b.map((v, i) => (fut[i] > 0 ? v / fut[i] : NaN)).filter(isFinite);
     const ad = adf(b, {});
+    const mB = mean(b), sdB = sd(b);
+    const cur = b.length ? b[b.length - 1] : NaN;
+    const pctRank = b.length ? b.filter(v => v <= cur).length / b.length : NaN;
     return {
       series: b,
-      mean: mean(b), sd: sd(b), min: Math.min.apply(null, b), max: Math.max.apply(null, b),
+      mean: mB, sd: sdB, min: Math.min.apply(null, b), max: Math.max.apply(null, b),
       ratioMean: mean(r), ratioMin: Math.min.apply(null, r), ratioMax: Math.max.apply(null, r),
       drift: b.length > 1 ? (b[b.length - 1] - b[0]) : NaN,
+      cur: cur, pctRank: pctRank,
+      p10: quantile(b, 0.1), p90: quantile(b, 0.9),
+      z: sdB > 0 ? (cur - mB) / sdB : NaN,
       adf: ad
     };
   }
@@ -745,6 +751,45 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       out.push(corr(x.slice(i - win, i), y.slice(i - win, i)));
     }
     return out;
+  }
+
+  /* ---------------- 滚动套保比率 β ---------------- */
+  function rollingBeta(x, y, win) {
+    const out = [];
+    for (let i = win; i <= x.length; i++) {
+      const xs = x.slice(i - win, i), ys = y.slice(i - win, i);
+      const vy = variance(ys);
+      out.push(vy > 0 ? cov(xs, ys) / vy : NaN);
+    }
+    return out;
+  }
+
+  /* ---------------- 数据质量检查 ---------------- */
+  function dataQuality(recs, medGap) {
+    const N = recs.length;
+    const q = { dupDates: 0, longGaps: 0, jumps: [], rollover: 0, thr: 0, level: 'ok', n: N };
+    if (N < 2) return q;
+    for (let i = 1; i < N; i++) if (recs[i].d === recs[i - 1].d) q.dupDates++;
+    for (let i = 1; i < N; i++) {
+      const g = (recs[i].d - recs[i - 1].d) / 86400000;
+      if (g > Math.max(medGap * 3, medGap + 7)) q.longGaps++;
+    }
+    const thr = medGap <= 3 ? 0.08 : (medGap <= 10 ? 0.15 : 0.25);
+    q.thr = thr;
+    for (let i = 1; i < N; i++) {
+      const p0 = recs[i - 1], p1 = recs[i];
+      if (!(p0.s > 0) || !(p0.f > 0)) continue;
+      const rF = Math.log(p1.f / p0.f);
+      const rS = Math.log(p1.s / p0.s);
+      if (Math.abs(rF) > thr) {
+        const isRoll = Math.abs(rS) < thr * 0.35;
+        if (q.jumps.length < 40) q.jumps.push({ d: p1.d, rF: rF, rS: rS, rollover: isRoll });
+        if (isRoll) q.rollover++;
+      }
+    }
+    if (q.dupDates > 0 || q.rollover >= 3 || q.jumps.length >= 6) q.level = 'bad';
+    else if (q.jumps.length > 0 || q.longGaps > 0) q.level = 'warn';
+    return q;
   }
 
   /* ---------------- 周度重采样 ---------------- */
@@ -882,6 +927,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const rawGaps = [];
     for (let i = 1; i < rawN; i++) rawGaps.push((dates[i] - dates[i - 1]) / 86400000);
     const rawMedGap = quantile(rawGaps, 0.5);
+    // 数据质量检查：必须在频率聚合之前，用原始序列判断
+    const rawRecs = [];
+    for (let i = 0; i < rawN; i++) {
+      const _s = spot[i], _f = fut[i], _t = toTs(dates[i]);
+      if (!(isFinite(_s) && isFinite(_f) && _s > 0 && _f > 0 && isFinite(_t))) continue;
+      rawRecs.push({ d: _t, s: _s, f: _f });
+    }
+    rawRecs.sort(function (a, b) { return a.d - b.d; });
+    const quality = dataQuality(rawRecs, rawMedGap);
+
     let freqMode = opts.freq || 'auto';
     if (freqMode === 'auto') freqMode = rawMedGap <= 3.5 ? 'weekly' : 'native';
     if (freqMode === 'weekly' && rawMedGap <= 3.5) {
@@ -984,6 +1039,20 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     // 基差
     const basis = basisStats(S, F);
 
+    // 滚动套保比率
+    const rbWin = Math.min(win, Math.floor(retN / 2));
+    const rollBetaRaw = rollingBeta(rS, rF, rbWin);
+    const rbClean = rollBetaRaw.filter(isFinite);
+    const rollBeta = {
+      win: rbWin, series: rollBetaRaw,
+      mean: rbClean.length ? mean(rbClean) : NaN,
+      cur: rbClean.length ? rbClean[rbClean.length - 1] : NaN,
+      min: rbClean.length ? Math.min.apply(null, rbClean) : NaN,
+      max: rbClean.length ? Math.max.apply(null, rbClean) : NaN,
+      low: rbClean.length ? quantile(rbClean, 0.1) : NaN,
+      high: rbClean.length ? quantile(rbClean, 0.9) : NaN
+    };
+
     // 品种名称（缺省时用中性词）
     const nm = normalizeNames(input.names);
 
@@ -1050,6 +1119,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       },
       backtest: bt,
       basis: basis,
+      quality: quality,
+      rollBeta: rollBeta,
       dual: dual,
       series: { dates: D, spot: S, fut: F, rS: rS, rF: rF },
       verdict: { text: verdict, level: verdictLevel, cointOK: cointOK }
@@ -1544,7 +1615,29 @@ function render(R){
   var FUS = NM.fut || '期货';                      // 主期货简称
   var COW = NM.corn || '第二品种';                 // 第二品种简称
   var COF = NM.corn ? NM.corn+'期货' : '第二品种';  // 第二品种全称
+  var rb = R.rollBeta || {win:0, series:[], cur:NaN, mean:NaN, low:NaN, high:NaN, min:NaN, max:NaN};
   var html='';
+
+  /* 数据质量提示块 */
+  function qualityBlock(q){
+    if(!q) return '';
+    var parts=[];
+    if(q.dupDates) parts.push('重复日期 '+q.dupDates+' 处');
+    if(q.longGaps) parts.push('长间隔缺口 '+q.longGaps+' 处');
+    if(q.rollover) parts.push('疑似主力换月跳空 '+q.rollover+' 处');
+    var other=q.jumps.length-q.rollover;
+    if(other>0) parts.push('大幅跳空 '+other+' 处');
+    if(q.level==='ok'){
+      return '<div class="callout ok"><b>数据质量检查通过：</b>未发现重复日期、异常跳空或长段缺失。</div>';
+    }
+    var rows=q.jumps.slice(0,5).map(function(j){
+      return '<tr><td>'+dateStr(j.d)+'</td><td class="num">'+pct(j.rF,1)+'</td><td class="num">'+pct(j.rS,1)+'</td><td>'+(j.rollover?'<b>疑似主力换月</b>':'需核实')+'</td></tr>';
+    }).join('');
+    return '<div class="callout warn"><b>数据质量提示：</b>'+parts.join('、')+'。单期涨跌超过 '+pct(q.thr,0)+' 即判为异常。'
+      + (q.rollover?'主力换月造成的跳空会被当成真实波动，直接污染相关系数和套保比率，建议核对原始数据或改用单个合约。':'请核对上述日期附近是否有录入错误。')
+      + '</div>'
+      + (rows?'<div class="tbl-wrap"><table><thead><tr><th>日期</th><th class="num">'+FUW+'涨跌</th><th class="num">'+SPW+'涨跌</th><th>判断</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'');
+  }
 
   // 结果工具栏
   html += '<div class="result-bar no-print">'
@@ -1573,7 +1666,9 @@ function render(R){
     + kpi(FUW+'均价', fmt(m.futMean,0), '区间 '+fmt(m.futMin,0)+' ~ '+fmt(m.futMax,0))
     + kpi('年化波动（现货）', pct(m.spotAnnualVol,1), '期货 '+pct(m.futAnnualVol,1))
     + '</div>'
-    + '<p class="sub" style="margin-top:12px;">有效样本 '+fmt(m.n,0)+' 期；剔除 '+fmt(R._src?R._src.bad:0,0)+' 条无效行。价格为元/吨。</p></div>';
+    + '<p class="sub" style="margin-top:12px;">有效样本 '+fmt(m.n,0)+' 期；剔除 '+fmt(R._src?R._src.bad:0,0)+' 条无效行。价格为元/吨。</p>'
+    + qualityBlock(R.quality)
+    + '</div>';
 
   // 相关性
   html += '<div class="card"><h2><span class="no">02</span>相关性诊断<span class="h2-note">两个价格是不是同涨同跌，同步程度够不够支撑套保。</span></h2>'
@@ -1630,6 +1725,17 @@ function render(R){
     + '<div class="callout warn"><b>最容易算错的地方：</b>回归出来的是<b>收益率口径 β</b>（名义货值覆盖率），不是吨数比率。'
     + '换吨数要用 <b>h = β × 现货价 ÷ 期货价</b>：'+fmt(hg.hRet,3)+' × '+fmt(m.spotMean,0)+' ÷ '+fmt(m.futMean,0)+' ≈ '+fmt(hg.hQty,3)+'。'
     + '直接把 β 当吨数下单，会超额对冲约 '+fmt((hg.hRet/Math.max(hg.hQty,1e-6)),1)+' 倍。</div>'
+    + '<div class="chart">'+lineChart({series:[
+        {name:'滚动 β（'+rb.win+'期）', color:'#1d3557', data:rb.series.map(function(v,i){return [i,v];})},
+        {name:'全样本 β', color:'#a8621b', width:1.2, data:[[0,hg.hRet],[Math.max(rb.series.length-1,0),hg.hRet]]}],
+        height:250, yDec:2, xFmt:function(v){return Math.round(v);}})
+      + '<div class="cap">横轴为滚动窗口序号，纵轴为收益率口径 β；橙线为全样本值 '+fmt(hg.hRet,3)+'</div></div>'
+    + '<div class="callout">全样本 β = '+fmt(hg.hRet,3)+'，最近 '+rb.win+' 期滚动 β = '+fmt(rb.cur,3)+'，'
+      + '历史区间 '+fmt(rb.low,3)+' ~ '+fmt(rb.high,3)+'（10%~90% 分位）。'
+      + (isFinite(rb.cur)&&Math.abs(rb.cur-hg.hRet)/Math.max(Math.abs(hg.hRet),1e-9)>0.3
+          ? '<b>当前比率与全样本偏离超过 30%</b>，建议按滚动值折算吨数，而不是照搬全样本值。'
+          : '当前比率与全样本基本一致，可直接使用全样本 h。')
+      + '</div>'
     + '<div class="conv">'
     + '<div class="fld"><label>计划套保现货量（吨）</label><input type="number" id="cv-exp" value="'+fmt(hg.exposure,0).replace(/,/g,'')+'"></div>'
     + '<div class="fld"><label>合约单位（吨/手）</label><input type="number" id="cv-lot" value="'+hg.lotSize+'"></div>'
@@ -1709,8 +1815,25 @@ function render(R){
     + kpi('基差区间', fmt(bs.min,0)+' ~ '+fmt(bs.max,0), '')
     + kpi('样本内漂移', fmt(bs.drift,0), '首末差，元/吨')
     + kpi('基差 ADF', fmt(bs.adf?bs.adf.tau:NaN,2), bs.adf?bs.adf.verdict:'—')
+    + kpi('当前基差', fmt(bs.cur,0), '历史 '+pct(bs.pctRank,0)+' 分位')
     + '</div>'
+    + '<div class="chart">'+lineChart({series:[
+        {name:'基差', color:'#1d3557', data:bs.series.map(function(v,i){return [i,v];})},
+        {name:'均值', color:'#a8621b', width:1.2, data:[[0,bs.mean],[Math.max(bs.series.length-1,0),bs.mean]]}],
+        height:260, yDec:0, xFmt:function(v){
+          var i=Math.round(v);
+          return (i>=0&&R.series.dates&&i<R.series.dates.length)?dateStr(R.series.dates[i]).slice(2):'';
+        }})
+      + '<div class="cap">基差走势（'+SPW+' − '+FUW+'），橙线为均值 '+fmt(bs.mean,0)+' 元/吨</div></div>'
     + '<div class="chart">'+histChart(bs.series, {mean:bs.mean, height:250})+'<div class="cap">基差分布（元/吨），虚线为均值</div></div>'
+    + '<div class="callout"><b>当前基差 '+fmt(bs.cur,0)+' 元/吨，处于近 '+fmt(m.n,0)+' 期的 '+pct(bs.pctRank,0)+' 分位</b>'
+      + '（10% 分位 '+fmt(bs.p10,0)+'，90% 分位 '+fmt(bs.p90,0)+'，z = '+fmt(bs.z,2)+'）。'
+      + (bs.pctRank<0.2
+          ? '基差处于历史低位，现货相对期货偏便宜：买现货同时卖期货锁价，安全边际较好。'
+          : (bs.pctRank>0.8
+              ? '基差处于历史高位，现货相对期货偏贵：此时锁价成本高，可考虑推迟采购或先卖现货、买期货。'
+              : '基差处于中性区间，按常规比率执行即可，不必等待更好的基差点。'))
+      + '</div>'
     + '<div class="callout">基差标准差 '+fmt(bs.sd,0)+' 元/吨，相当于现货均价的 '+pct(bs.sd/m.spotMean,1)+'。套保锁定的是"相对期货的价差"，基差漂移这部分风险无法被对冲掉。</div>'
     + howto('基差风险为什么套不掉',
         '基差 basis = S − F\n套保后组合价值变化：ΔS − h·ΔF = Δbasis + (1−h)·ΔF\n当 h = 1 时，残余风险就等于 Δbasis',
